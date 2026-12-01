@@ -396,10 +396,6 @@ impl Ctx {
             put(&mut item, "path", dir_rel);
             put(&mut item, "video", quote(&video_rel));
             put(&mut item, "poster", poster);
-        let bd = if self.online { self.online_backdrop(&online)? } else { String::new() };
-        put(&mut item, "backdrop", bd);
-            let bd = if self.online { self.online_backdrop(&online)? } else { String::new() };
-            put(&mut item, "backdrop", bd);
             tech_fields(&mut item, &pr);
             sc.movies.push(Value::Object(item));
         }
