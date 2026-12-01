@@ -9,7 +9,7 @@ use std::io::Read;
 use std::path::PathBuf;
 use std::time::Duration;
 
-pub const CACHE_VERSION: i64 = 4; // при смене версии старый кэш обновляется автоматически
+pub const CACHE_VERSION: i64 = 5; // при смене версии старый кэш обновляется автоматически
 
 fn pair(k: &str, v: &str) -> (String, String) {
     (k.to_string(), v.to_string())
@@ -233,6 +233,8 @@ impl Ctx {
         put(&mut res, "votes", sv(&d, "vote_count"));
         let pp = sv(&d, "poster_path");
         put(&mut res, "poster_url", if pp.is_empty() { String::new() } else { format!("https://image.tmdb.org/t/p/w342{}", pp) });
+        let bp = sv(&d, "backdrop_path");
+        put(&mut res, "backdrop_url", if bp.is_empty() { String::new() } else { format!("https://image.tmdb.org/t/p/w780{}", bp) });
         put(&mut res, "tmdb_id", tid);
         Ok(res)
     }
@@ -493,6 +495,32 @@ impl Ctx {
             self.cache.insert(key, Value::Object(names.clone()));
         }
         Ok(names)
+    }
+
+    /// Кадр-фон (backdrop) TMDB → файл в кэше → data-URI (для шапки страницы фильма); пусто, если его нет.
+    pub fn online_backdrop(&mut self, online: &Obj) -> R<String> {
+        let url = so(online, "backdrop_url");
+        if url.is_empty() {
+            return Ok(String::new());
+        }
+        let bdir = self.cache_sub("backdrops");
+        let fp: PathBuf = bdir.join(format!("{}.jpg", md5hex(&url)));
+        if !fp.is_file() {
+            let data = match self.http_bytes(&url, &[]) {
+                Ok(d) => d,
+                Err(Fail::Auth) => None,
+                Err(Fail::Stop) => return Err(Fail::Stop),
+            };
+            match data {
+                Some(d) if !d.is_empty() => {
+                    if std::fs::write(&fp, d).is_err() {
+                        return Ok(String::new());
+                    }
+                }
+                _ => return Ok(String::new()),
+            }
+        }
+        Ok(self.backdrop_data_uri(&fp))
     }
 
     /// Постер из интернета → файл в кэше → data-URI.

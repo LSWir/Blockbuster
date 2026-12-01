@@ -75,7 +75,7 @@ fn base_item(title: &str, year: &str, nfo: &Obj, online: &Obj) -> Obj {
 fn merge_online(nfo: &mut Obj, online: &Obj) {
     let had_rating = has(nfo, "rating");
     for (k, v) in online {
-        if ["poster_url", "tmdb_id", "_v", "_omdb_pending"].contains(&k.as_str()) || !truthy(v) || has(nfo, k) {
+        if ["poster_url", "backdrop_url", "tmdb_id", "_v", "_omdb_pending"].contains(&k.as_str()) || !truthy(v) || has(nfo, k) {
             continue;
         }
         if (k == "rating_src" || k == "votes") && had_rating {
@@ -396,6 +396,10 @@ impl Ctx {
             put(&mut item, "path", dir_rel);
             put(&mut item, "video", quote(&video_rel));
             put(&mut item, "poster", poster);
+        let bd = if self.online { self.online_backdrop(&online)? } else { String::new() };
+        put(&mut item, "backdrop", bd);
+            let bd = if self.online { self.online_backdrop(&online)? } else { String::new() };
+            put(&mut item, "backdrop", bd);
             tech_fields(&mut item, &pr);
             sc.movies.push(Value::Object(item));
         }

@@ -46,6 +46,8 @@
   .dialog { background: transparent; max-width: none; width: 100%; max-height: none; overflow: visible; display: block; padding: 0; position: relative; }
   .hero { position: relative; min-height: 62vh; display: flex; align-items: flex-end; overflow: hidden; background: #0c0c0e; color: #fff; }
   .hero-bg { position: absolute; inset: -40px; background-size: cover; background-position: center; filter: blur(36px) brightness(.55) saturate(1.2); }
+  .hero-bd { position: absolute; inset: 0; background-size: cover; background-position: center; opacity: 0; transition: opacity 1.2s ease; }
+  .hero-bd.on { opacity: 1; }
   .hero-vid { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity 1.2s ease; background: #000; }
   .hero-vid.on { opacity: 1; }
   .hero-shade { position: absolute; inset: 0; background: linear-gradient(to bottom, rgba(0,0,0,.35) 0%, rgba(0,0,0,0) 30%, rgba(0,0,0,.25) 55%, var(--bg) 100%), linear-gradient(to right, rgba(0,0,0,.55), rgba(0,0,0,0) 60%); }
@@ -566,6 +568,7 @@ function openModal(i) {
   dialog.innerHTML = `
     <section class="hero" id="hero">
       <div class="hero-bg"${hasPoster ? ` style="background-image:url('${m.poster}')"` : ''}></div>
+      ${m.backdrop ? `<div class="hero-bd" id="herobd" style="background-image:url('${m.backdrop}')"></div>` : ''}
       <video class="hero-vid" id="herovid" muted playsinline preload="metadata" disablepictureinpicture></video>
       <div class="hero-shade"></div>
       <button class="back" onclick="closeModal()" aria-label="${esc(t('close'))}">← ${esc(t('close'))}</button>
@@ -607,39 +610,72 @@ function openModal(i) {
   startHero(m);
 }
 
-// Видео в шапке: без звука, прямо с файла на диске. 10 с с отметки 25% и 10 с с отметки 50% хронометража, затем стоп-кадр.
-// Если браузер не умеет декодировать файл (например, HEVC без аппаратной поддержки), остаётся размытый постер.
-let heroTimer = null;
+// Шапка страницы: видео прямо с файла на диске, без звука — 10 с с отметки 25% и 10 с с отметки 50% хронометража.
+// Дальше 20 с показывается кадр-фон TMDB (если его нет — стоп-кадр), затем снова семплы, по кругу.
+// Если браузер не умеет воспроизвести файл (например, HEVC без аппаратной поддержки) — постоянно кадр-фон TMDB,
+// а если и его нет — размытый постер.
+let heroTimer = null, heroGuard = null;
 function stopHero() {
-  clearTimeout(heroTimer);
+  clearTimeout(heroTimer); clearTimeout(heroGuard);
   const v = document.getElementById('herovid');
   if (v) { try { v.pause(); v.removeAttribute('src'); v.load(); } catch (e) {} }
 }
 function startHero(m) {
   const v = document.getElementById('herovid');
-  if (!v || !m.video) return;
-  try { if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return; } catch (e) {}
-  const SEG = 10;
-  let points = [], seg = 0, finished = false;
+  const bd = document.getElementById('herobd');
+  if (bd && m.backdrop) { /* кадр-фон показывается, когда нет видео */ }
+  const showBd = on => { if (bd) bd.classList.toggle('on', on); };
+  const showVid = on => v.classList.toggle('on', on);
+  try { if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) { showBd(true); return; } } catch (e) {}
+  if (!v || !m.video) { showBd(true); return; }
+  const SEG = 10, PAUSE = 20000;
+  let points = [], seg = 0, broken = false, everPlayed = false;
+  const giveUp = () => { broken = true; clearTimeout(heroTimer); try { v.pause(); } catch (e) {} showVid(false); showBd(true); };
+  const FADE = 1000;   // длительность затемнения, мс (CSS: 1.2s)
+  let fading = false;
+  // плавно гасим видео, перематываем, затем «playing» плавно включит его снова
+  const jump = (t, after) => {
+    fading = true; showVid(false);
+    heroTimer = setTimeout(() => {
+      if (broken) return;
+      v.currentTime = t; fading = false;
+      const p = v.play(); if (p && p.catch) p.catch(() => {});
+      if (after) after();
+    }, FADE);
+  };
+  const playSamples = () => {
+    if (broken || !points.length) return;
+    seg = 0;
+    if (v.classList.contains('on')) jump(points[0]);   // был стоп-кадр
+    else { v.currentTime = points[0]; const p = v.play(); if (p && p.catch) p.catch(() => {}); }
+  };
+  const endSamples = () => {
+    v.pause();
+    if (bd) { showVid(false); showBd(true); }   // иначе остаётся стоп-кадр
+    heroTimer = setTimeout(() => { if (!broken) playSamples(); }, PAUSE);
+  };
   v.muted = true;
-  v.addEventListener('error', () => { v.classList.remove('on'); });
+  v.addEventListener('error', () => { if (!everPlayed || v.error) giveUp(); });
   v.addEventListener('loadedmetadata', () => {
     const D = v.duration;
-    if (!isFinite(D) || D <= 0) return;
+    if (!isFinite(D) || D <= 0) { giveUp(); return; }
     points = D < 60 ? [0] : [D * 0.25, D * 0.5].map(p => Math.max(0, Math.min(p, D - SEG - 1)));
-    v.currentTime = points[0];
-    const p = v.play();
-    if (p && p.catch) p.catch(() => {});
+    playSamples();
   });
-  v.addEventListener('playing', () => { if (!finished) v.classList.add('on'); });
+  v.addEventListener('playing', () => { everPlayed = true; clearTimeout(heroGuard); showBd(false); showVid(true); });
   v.addEventListener('timeupdate', () => {
-    if (finished || !points.length || !v.duration) return;
-    if (v.currentTime >= points[seg] + SEG || v.ended) {
-      if (seg + 1 < points.length) { seg++; v.currentTime = points[seg]; }
-      else { finished = true; v.pause(); }
+    if (broken || !points.length || v.paused) return;
+    if (fading) return;
+    const left = points[seg] + SEG - v.currentTime;
+    if (left <= FADE / 1000 + 0.1 || v.ended) {
+      if (seg + 1 < points.length) { seg++; jump(points[seg]); }
+      else if (bd) { fading = true; showVid(false); showBd(true); heroTimer = setTimeout(() => { fading = false; endSamples(); }, FADE); }
+      else endSamples();
     }
   });
-  v.addEventListener('ended', () => { finished = true; });
+  v.addEventListener('ended', () => { if (!broken) endSamples(); });
+  // если за 8 секунд видео так и не пошло (кодек не поддерживается, файл недоступен) — запасной вариант
+  heroGuard = setTimeout(() => { if (!everPlayed) giveUp(); }, 8000);
   v.src = m.video;
 }
 function hideModal() { stopHero(); modal.classList.remove('open'); document.body.style.overflow = ''; }

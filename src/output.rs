@@ -22,21 +22,25 @@ fn b64(bytes: &[u8]) -> String {
 }
 
 fn make_poster_uri(path: &Path) -> Result<String, String> {
+    make_image_uri(path, POSTER_MAX_W, POSTER_QUALITY)
+}
+
+fn make_image_uri(path: &Path, max_w: u32, quality: u8) -> Result<String, String> {
     use image::codecs::jpeg::JpegEncoder;
     use image::imageops::FilterType;
     let bytes = std::fs::read(path).map_err(|e| e.to_string())?;
     match image::load_from_memory(&bytes) {
         Ok(img) => {
-            let img = if img.width() > POSTER_MAX_W {
-                let h = ((img.height() as u64) * (POSTER_MAX_W as u64) / (img.width() as u64)) as u32;
-                img.resize_exact(POSTER_MAX_W, h.max(1), FilterType::Lanczos3)
+            let img = if img.width() > max_w {
+                let h = ((img.height() as u64) * (max_w as u64) / (img.width() as u64)) as u32;
+                img.resize_exact(max_w, h.max(1), FilterType::Lanczos3)
             } else {
                 img
             };
             let rgb = img.to_rgb8();
             let mut buf: Vec<u8> = Vec::new();
             {
-                let mut enc = JpegEncoder::new_with_quality(&mut buf, POSTER_QUALITY);
+                let mut enc = JpegEncoder::new_with_quality(&mut buf, quality);
                 enc.encode_image(&rgb).map_err(|e| e.to_string())?;
             }
             Ok(format!("data:image/jpeg;base64,{}", b64(&buf)))
@@ -166,6 +170,17 @@ impl Ctx {
         };
         self.poster_cache.insert(path.to_path_buf(), uri.clone());
         uri
+    }
+
+    /// Кадр-фон: ширина до 780 px, JPEG q72.
+    pub fn backdrop_data_uri(&mut self, path: &Path) -> String {
+        match make_image_uri(path, 780, 72) {
+            Ok(u) => u,
+            Err(e) => {
+                self.say(&format!("  ! не удалось прочитать кадр-фон {}: {}", path.display(), e));
+                String::new()
+            }
+        }
     }
 
     // ───────────── рейтинг IMDb из официальных датасетов ─────────────
