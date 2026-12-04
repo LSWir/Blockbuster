@@ -122,6 +122,21 @@
   .cb.ch { background: #333; color: #ccc; font-weight: 600; }
   .cb.s { background: #243a2b; color: #c9e8c9; }
   .cb.img { background: #fff; padding: 2px 6px; }
+  /* ── значки аудио: шрифты и SVG встроены в страницу ── */
+  __FONTS_CSS__
+  .cb.bx { display: inline-flex; align-items: center; gap: 5px; background: transparent; color: #f2f2f2; border: 1px solid rgba(255,255,255,.28); padding: 2px 6px; line-height: 1; white-space: nowrap; font-weight: 400; height: 20px; box-sizing: border-box; }
+  .cb.bx svg { display: block; fill: currentColor; }
+  .cb.bx .dolby { font-family: bbPlay, sans-serif; font-weight: 700; font-size: 11px; letter-spacing: .08em; }
+  .cb.bx .nun { font-family: bbNunito, sans-serif; font-weight: 800; font-size: 9px; letter-spacing: .1em; opacity: .85; }
+  .cb.bx .tr { font-family: bbPlay, sans-serif; font-weight: 700; font-size: 9px; letter-spacing: .1em; }
+  .cb.bx .dts { font-family: bbDolmen, sans-serif; font-size: 13px; letter-spacing: .02em; }
+  .cb.bx .hd { color: #9a9aa2; }
+  .cb.bx .ars { font-family: bbArsenal, sans-serif; font-size: 10.5px; letter-spacing: .02em; opacity: .85; position: relative; top: -1.5px; }
+  .cb.bx .opus { font-family: bbMichroma, sans-serif; font-size: 11px; letter-spacing: .03em; }
+  .cb.bx .aact { font: 700 11px/1 system-ui, "Segoe UI", Arial, sans-serif; }
+  :root[data-theme="light"] .cb.bx { background: transparent; color: #111; border-color: rgba(0,0,0,.3); }
+  :root[data-theme="light"] .cb.bx .hd { color: #8a8a92; }
+
   .cb.img img { height: 16px; display: block; }
   @media (max-width: 640px) { .trow { flex-direction: column; gap: 4px; } }
   footer { margin-top: 28px; padding-top: 14px; border-top: 1px solid var(--line); color: var(--muted); font-size: 13px; line-height: 1.5; }
@@ -482,7 +497,40 @@ function fmtVotes(v) {
   return String(n);
 }
 
+const SVG_P = {
+  dolby: ['0 0 269.23 189.28', '<path d="M 269.23 0 L 269.23 189.27998 L 241.31 189.27998 C 189.17 189.27998 146.67 146.78 146.67 94.63999 C 146.67 42.5 189.17 0 241.31 0 Z M 27.92 0 C 80.06 0 122.56 42.5 122.56 94.63999 C 122.56 146.78 80.06 189.27998 27.92 189.27998 L 0 189.27998 L 0 0 Z"/>'],
+  aac:   ['0 -50 900 830', '<path d="M303.3233,774.7663C49.4166,582.7343-53.8431,333.682,26.9785,165.0306 C129.621-49.1546,505.5394-45.4308,900,121.8304l-0.0005,51.3195C528.4957,23.7881,236.7076,39.261,161.8008,209.3755 c-70.279,159.6048,41.9483,380.5191,290.2694,565.3908H303.3233z M665.3373,774.3784 C475.8158,645.65,352.3943,482.4337,422.7097,340.201c58.9637-119.2709,239.4234-146.6585,477.29-64.3578L900,226.4183 c-271.7839-108.146-529.3785-88.5495-596.7435,57.2711c-71.9893,155.8307,46.8804,339.9081,249.6097,491.0769L665.3373,774.3784z M900,774.7663V319.6705c-171.2302-50.5197-311.469-19.9585-361.6393,76.0256 c-58.8984,112.6824,66.6989,282.0642,229.3578,379.0701C767.7185,774.7663,900,774.7663,900,774.7663z"/>'],
+  flac:  ['54 0 207 106', '<path d="m66.3015 50.3963-10.3832-.02051 3.73125-17.3758 6.65197.01256v-1.61366c0-4.81026.77954-8.91404 2.28985-12.332 1.54285-3.49155 3.68584-6.33582 6.46545-8.52741 2.87766-2.2689 6.28274-3.94671 10.237-4.98526 4.03782-1.06051 8.43151-1.57348 13.313-1.57357l5.02213 19.4443-6.08956-.13258c-3.86672-.08419-6.76452.8169-8.63453 2.52234-1.81791 1.65792-2.69829 4.28957-2.69829 7.39556l11.4612-.21025v17.3758h-11.4612v49.5768l-19.905 2.24919v-51.8055"/><path d="m129.113 6.53469.0625 93.4741-20.1701 2.53203v-93.7484z"/><path d="m157.812 55.625c-13.9022-.08596-23.2812 9.72256-23.2812 23.9062 0 14.1837 10.1045 23.9922 23.2812 23.9062s21.3438-10.1136 21.3438-25.0625-7.44156-22.664-21.3438-22.75zm5.53125 13.625c5.45822 0 9.75 3.5981 9.75 8.90625s-4.01013 8.90625-9.75 8.90625c-5.73985 0-9.75-3.62778-9.75-8.90625s4.29179-8.90625 9.75-8.90625z"/><path d="m173.75 57.7321c0-3.13012-1.05228-5.62446-3.15673-7.48305-2.00432-1.85848-5.19181-2.78775-9.77085-2.7878-3.45978 0-6.97586.56188-9.73656 1.31691-2.76073.66075-5.01021 1.41583-6.74843 2.26524l3.01488-18.1823c1.27692-.5233 3.51153-1.1121 6.7039-1.76629 3.19229-.65417 7.20519-.98127 12.1765-.98127 7.32337 0 14.4186 2.1585 19.132 6.40157 5.56899 5.01333 6.81601 8.55478 6.85453 18.4122.0589 15.077-1.29993 45.7828-1.29993 45.7828l-17.4817 1.6768"/><path d="m234 30c-19.9943 0-35.75 14.9182-35.75 36.6875s14.724 36.7188 35.75 36.7188c9.7245 0 18.086-3.17475 24.2812-8.75l-10.75-15.25c-2.94202 3.1599-7.11604 5-12.0625 5-9.80821 0-17.25-8.14891-17.25-17.7188 0-10.4979 7.92303-17.6875 17.25-17.6875 4.59876 0 8.69913 1.727 11.6875 4.75l10.5625-15.125c-6.27766-5.48974-14.5414-8.625-23.7188-8.625z"/>'],
+};
+const svgI = (k, h) => { const [vb, p] = SVG_P[k], w = vb.split(' ')[2], hh = vb.split(' ')[3];
+  return `<svg viewBox="${vb}" height="${h}" width="${(h * w / hh).toFixed(1)}" aria-hidden="true">${p}</svg>`; };
+// Значки аудиокодеков рисуются шрифтами и SVG (свои PNG для них не используются); для остальных — PNG из logos или текст
+function audioBadge(key, label) {
+  const dol = l2 => `${svgI('dolby', 12)}<span class="dolby">DOLBY</span>${l2}`;
+  const nun = s => `<span class="nun">${s}</span>`, tr = s => `<span class="tr">${s}</span>`;
+  const ars = s => `<span class="ars">${s}</span>`;
+  const dts = (hd, sub) => `<span class="dts">DTS${hd ? ' <span class="hd">HD</span>' : ''}</span>${sub ? ars(sub) : ''}`;
+  const R = {
+    ac3: dol(nun('DIGITAL')),
+    eac3: dol(nun('DIGITAL PLUS')),
+    eac3_atmos: dol(nun('DIGITAL PLUS ATMOS')),
+    atmos: dol(nun('ATMOS')),
+    truehd: dol(tr('TRUEHD')),
+    truehd_atmos: dol(tr('TRUEHD') + nun('ATMOS')),
+    dts: dts(false),
+    dtsx: '<span class="dts">DTS<span class="hd">:X</span></span>',
+    dtshd: dts(true),
+    dtshd_ma: dts(true, 'Master Audio'),
+    dtshd_hra: dts(true, 'High Resolution Audio'),
+    flac: svgI('flac', 14),
+    opus: '<span class="opus">opus</span>',
+    aac: svgI('aac', 12) + '<span class="aact">AAC</span>',
+  };
+  return R[key] ? `<span class="cb bx" title="${esc(label)}">${R[key]}</span>` : '';
+}
 function cb(key, label, cls) {
+  const bx = cls === 'a' ? audioBadge(key, label) : '';
+  if (bx) return bx;
   const uri = logoUrl(key);
   return uri ? `<span class="cb img" title="${esc(label)}"><img src="${uri}" alt="${esc(label)}"></span>`
              : `<span class="cb ${cls}">${esc(label)}</span>`;

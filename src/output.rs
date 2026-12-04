@@ -16,6 +16,28 @@ const POSTER_QUALITY: u8 = 80;
 const RATINGS_URL: &str = "https://datasets.imdbws.com/title.ratings.tsv.gz";
 const POPCORN_BUILTIN: &str = include_str!("../assets/Popcorn.json");
 const TEMPLATE: &str = include_str!("../assets/template.html");
+const FONTS: [(&str, &[u8]); 5] = [
+    ("bbPlay", include_bytes!("../assets/fonts/play.woff")),
+    ("bbNunito", include_bytes!("../assets/fonts/nunito.woff")),
+    ("bbDolmen", include_bytes!("../assets/fonts/dolmen.woff")),
+    ("bbArsenal", include_bytes!("../assets/fonts/arsenal.woff")),
+    ("bbMichroma", include_bytes!("../assets/fonts/michroma.woff")),
+];
+
+/// @font-face для значков аудиокодеков (шрифты встраиваются в HTML).
+fn fonts_css() -> String {
+    FONTS
+        .iter()
+        .map(|(name, bytes)| {
+            format!(
+                "@font-face {{ font-family: {}; src: url(data:font/woff;base64,{}) format('woff'); font-weight: 100 900; }}",
+                name,
+                b64(bytes)
+            )
+        })
+        .collect::<Vec<_>>()
+        .join("\n  ")
+}
 
 fn b64(bytes: &[u8]) -> String {
     base64::engine::general_purpose::STANDARD.encode(bytes)
@@ -570,6 +592,7 @@ impl Ctx {
         let js = |v: Value| esc(serde_json::to_string(&v).unwrap_or_else(|_| "null".to_string()));
         let html_lang = self.html_lang.clone();
         TEMPLATE
+            .replace("__FONTS_CSS__", &fonts_css())
             .replace("__LANG__", &html_lang)
             .replace("__CATEGORIES__", &serde_json::to_string(&Value::Array(cats)).unwrap_or_default())
             .replace("__BAT_INFO__", &js(Value::Object(bat)))
