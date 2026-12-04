@@ -6,12 +6,11 @@ BLOCKBUSTER (Rust + Slint) — один лёгкий .exe без Python, бра�
 СБОРКА (один раз, на Windows)
   1. Установите Rust: https://rustup.rs (тулчейн x86_64-pc-windows-msvc) и Visual Studio Build Tools
      (компонент «Разработка классических приложений на C++»).
-  2. Запустите build.bat → появится папка Blockbuster_portable (Blockbuster.exe + logos).
+  2. Запустите build.bat → появится папка Blockbuster_portable (Blockbuster.exe).
      Либо вручную:  cargo build --release   → target\release\Blockbuster.exe
   3. Проверка ядра (необязательно): test.bat  (cargo test).
 
 ЧТО ЛЕЖИТ РЯДОМ С Blockbuster.exe (всё необязательно)
-  logos\            — ваши логотипы кодеков и IMDb/TMDB/RT (имена как раньше: imdb.png, dtshd_ma.png и т.д.)
   Popcorn.json      — своя анимация шапки (иначе используется встроенная)
   ffprobe.exe, ffmpeg.exe (можно в подпапках ffmpeg\ или bin\) — дорожки, субтитры, обложки из MKV
   catalog_config.json — ключи и настройки; создаётся из окна («Ключи и настройки → Сохранить»).
@@ -80,6 +79,14 @@ BLOCKBUSTER (Rust + Slint) — один лёгкий .exe без Python, бра�
 
 ─── v0.4.13 ───
 • Документальный фильм из одного файла больше не подменяется одноимённым сериалом: если найденный сериал не совпадает по году с годом в имени, ищется фильм («Cradle to Grave (2017)»).
+
+─── v0.5.8 ───
+• DTS:X — логотип DTSX.svg (для тёмной темы встроена светлая версия надписи). Подпись «Master Audio» выровнена строго по центру.
+
+─── v0.5.7 ───
+• Папка logos и PNG-логотипы удалены, галочка «один файл» убрана: все логотипы теперь встроены в программу как SVG
+  (DTS, DTS-HD, mp3, IMDb, TMDB, Rotten Tomatoes) и в шрифты (Dolby, Opus, подписи Master Audio / High Resolution Audio).
+  Шрифт Dolmen удалён. Значки видеокодеков/HDR/PCM/Vorbis — текстовые.
 
 ─── v0.5.6 ───
 • DTS HD: подписи «Master Audio» / «High Resolution Audio» — с заглавной буквы, выровнены по вертикали по центру.

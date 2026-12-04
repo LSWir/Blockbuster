@@ -18,7 +18,6 @@ if errorlevel 1 (
 if exist Blockbuster_portable rmdir /s /q Blockbuster_portable
 mkdir Blockbuster_portable
 copy /y target\release\Blockbuster.exe Blockbuster_portable\ >nul
-xcopy /e /i /y logos Blockbuster_portable\logos >nul
 echo.
-echo Готово: папка Blockbuster_portable (Blockbuster.exe + logos). Положите рядом ffprobe.exe и ffmpeg.exe при желании.
+echo Готово: папка Blockbuster_portable (Blockbuster.exe). Положите рядом ffprobe.exe и ffmpeg.exe при желании.
 pause
