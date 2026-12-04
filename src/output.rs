@@ -26,11 +26,12 @@ const BUILTIN_SVG: [(&str, &str); 8] = [
     ("tmdb", include_str!("../assets/svg/tmdb.svg")),
     ("rt", include_str!("../assets/svg/rt.svg")),
 ];
-const FONTS: [(&str, &[u8]); 8] = [
+const FONTS: [(&str, &[u8]); 9] = [
     ("bbGolos", include_bytes!("../assets/fonts/golos.woff")),
     ("bbSofia", include_bytes!("../assets/fonts/sofia.woff")),
     ("bbSofiaI", include_bytes!("../assets/fonts/sofiai.woff")),
     ("bbJura", include_bytes!("../assets/fonts/jura.woff")),
+    ("bbMovie", include_bytes!("../assets/fonts/movie.woff")),
     ("bbPlay", include_bytes!("../assets/fonts/play.woff")),
     ("bbNunito", include_bytes!("../assets/fonts/nunito.woff")),
     ("bbArsenal", include_bytes!("../assets/fonts/arsenal.woff")),

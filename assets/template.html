@@ -127,12 +127,31 @@
   .cb.ch { background: #333; color: #ccc; font-weight: 600; }
   .cb.s { background: #243a2b; color: #c9e8c9; }
   .cb.img { background: #fff; padding: 2px 6px; }
+  /* ── сведения в стиле постерных титров ── */
+  .meta { text-align: center; font-family: bbMovie, bbGolos, sans-serif; margin: 26px auto 10px; max-width: 900px; }
+  .mr { margin: 0 0 12px; line-height: 1.2; }
+  .ml { display: block; font-size: 15px; letter-spacing: .24em; text-transform: uppercase; color: var(--muted); filter: brightness(1.35); }
+  .mv { display: block; font-size: 30px; letter-spacing: .07em; margin-top: 1px; text-transform: uppercase; word-break: break-word; }
+  .xlinks { display: flex; justify-content: center; gap: 30px; align-items: center; margin: 18px 0 26px; }
+  .xl { display: inline-flex; align-items: center; color: var(--muted); text-decoration: none; font-family: bbMovie, sans-serif; letter-spacing: .1em; opacity: .75; transition: opacity .2s; }
+  .xl:hover { opacity: 1; }
+  .xl img { display: block; height: 24px; width: auto; filter: grayscale(1) brightness(1.8); }
+  .hero .btns { gap: 14px; }
+  /* кнопки с разноцветным свечением при наведении (css-button-hover-glow-effect) */
+  #modal .hero .btns .play, #modal .hero .btns .play.disk { position: relative; z-index: 0; background: #111; border: none; outline: none; border-radius: 10px; color: #fff; text-transform: uppercase; letter-spacing: .16em; font-size: 12px; font-weight: 600; padding: 15px 26px; backdrop-filter: none; text-shadow: none; cursor: pointer; }
+  #modal .hero .btns .play:before { content: ''; background: linear-gradient(45deg, #ff0000, #ff7300, #fffb00, #48ff00, #00ffd5, #002bff, #7a00ff, #ff00c8, #ff0000); position: absolute; top: -2px; left: -2px; background-size: 400%; z-index: -1; filter: blur(5px); width: calc(100% + 4px); height: calc(100% + 4px); animation: glowing 20s linear infinite; opacity: 0; transition: opacity .3s ease-in-out; border-radius: 10px; }
+  #modal .hero .btns .play:after { z-index: -1; content: ''; position: absolute; width: 100%; height: 100%; background: #111; left: 0; top: 0; border-radius: 10px; }
+  #modal .hero .btns .play:hover:before { opacity: 1; }
+  #modal .hero .btns .play:hover { filter: none; }
+  #modal .hero .btns .play:active { color: #000; }
+  #modal .hero .btns .play:active:after { background: transparent; }
+  @keyframes glowing { 0% { background-position: 0 0; } 50% { background-position: 400% 0; } 100% { background-position: 0 0; } }
   /* ── значки аудио: шрифты и SVG встроены в страницу ── */
   __FONTS_CSS__
-  .cb.bx { display: inline-flex; align-items: center; gap: 5px; background: transparent; color: #f2f2f2; border: 1px solid rgba(255,255,255,.28); padding: 2px 6px; line-height: 1; white-space: nowrap; font-weight: 400; height: 20px; box-sizing: border-box; }
+  .cb.bx { display: inline-flex; align-items: center; gap: 5px; background: transparent; color: #f2f2f2; border: 1px solid rgba(255,255,255,.28); padding: 2px 6px; line-height: 1; white-space: nowrap; font-weight: 400; height: 22px; box-sizing: border-box; }
   .cb.bx svg { display: block; fill: currentColor; }
   .cb.bx .dolby { font-family: bbPlay, sans-serif; font-weight: 700; font-size: 11px; letter-spacing: .08em; }
-  .cc { display: inline-flex; align-items: center; justify-content: center; height: 20px; padding: 0 5px; border-radius: 4px; background: #f2f2f2; color: #111; font: 800 10px/1 bbGolos, system-ui, sans-serif; letter-spacing: .03em; }
+  .cc { display: inline-flex; align-items: center; justify-content: center; height: 22px; padding: 0 5px; border-radius: 4px; background: #f2f2f2; color: #111; font: 800 10px/1 bbGolos, system-ui, sans-serif; letter-spacing: .03em; }
   :root[data-theme="light"] .cc { background: #111; color: #f2f2f2; }
   .sbw { display: inline-flex; align-items: center; gap: 5px; }
   .cb.bx.sx { font: 700 11px/1 bbGolos, system-ui, sans-serif; text-transform: uppercase; letter-spacing: .04em; }
@@ -143,9 +162,9 @@
   :root[data-theme="light"] .cb.bx img.thl { display: block; }
   :root[data-theme="light"] .cb.bx img.thd { display: none; }
   :root:not([data-theme="light"]) .cb.bx img.inv { filter: invert(1); }
-  .cb.bx .ars { font-family: bbArsenal, sans-serif; font-size: 10.5px; letter-spacing: .02em; opacity: .85; }
+  .cb.bx .ars { font-family: bbArsenal, sans-serif; font-size: 12.7px; line-height: 1; letter-spacing: .02em; opacity: .85; position: relative; top: 2.4px; }
   .cb.bx .opus { font-family: bbMichroma, sans-serif; font-size: 11px; letter-spacing: .03em; }
-  .cb.bx .aact { font: 700 11px/1 system-ui, "Segoe UI", Arial, sans-serif; }
+  .cb.bx .aact { font: 700 11px/1 system-ui, "Segoe UI", Arial, sans-serif; position: relative; top: 2px; }
   :root[data-theme="light"] .cb.bx { background: transparent; color: #111; border-color: rgba(0,0,0,.3); }
 
   .cb.img img { height: 16px; display: block; }
@@ -490,7 +509,7 @@ function render() {
   }).join('');
 }
 
-function row(label, val) { return val ? `<tr><td>${label}</td><td>${esc(val)}</td></tr>` : ''; }
+function row(label, val) { return val ? `<div class="mr"><span class="ml">${label}</span><span class="mv">${esc(val)}</span></div>` : ''; }
 
 const LIB = __LIB__;           // корень библиотеки (диск), нужен для ссылок «открыть / показать на диске»
 const co = (action, path) => `catalogopen://${action}/${encodeURIComponent(LIB.root)}/${path}`;
@@ -605,22 +624,21 @@ function openModal(i) {
   const tmdbUrl = m.tmdb ? `https://www.themoviedb.org/${m.tmdb_media || (isShow ? 'tv' : 'movie')}/${encodeURIComponent(m.tmdb)}`
                          : `https://www.themoviedb.org/search?query=${q}`;
   const rtUrl = `https://www.rottentomatoes.com/search?search=${q}`;
+  const lnk = (k, name, href, txt) => `<a class="xl" target="_blank" rel="noopener" title="${name}" href="${href}">${logoImg(k, name, 22) || txt}</a>`;
+  const xlinks = [m.imdb ? lnk('imdb', 'IMDb', `https://www.imdb.com/title/${esc(m.imdb)}/`, 'IMDb') : '', lnk('tmdb', 'TMDB', tmdbUrl, 'TMDB'), lnk('rt', 'Rotten Tomatoes', rtUrl, 'RT')].join('');
+  const bl = s => String(s).replace(/^[^\p{L}]+/u, '');
   const buttons = [
-    isShow ? '' : `<a class="play" href="${co('play', m.video)}" title="${esc(t('ask_player'))}">${esc(t('open_movie'))}</a>`,
-    isShow ? '' : `<a class="play disk" href="${m.video}" title="${esc(t('open_in_browser'))}">${esc(t('in_browser'))}</a>`,
-    isShow ? `<a class="play disk" href="${co('dir', m.folder)}" title="${esc(t('open_folder_t'))}">${esc(t('open_folder'))}</a>`
-           : `<a class="play disk" href="${co('show', m.video)}" title="${esc(t('show_disk_t'))}">${esc(t('show_disk'))}</a>`,
-    // IMDb / TMDB / Rotten Tomatoes: логотип из папки logos (imdb.png, tmdb.png, rt.png), иначе — текст
-    m.imdb ? `<a class="play imdb${logoUrl('imdb') ? ' logo' : ''}" target="_blank" rel="noopener" title="IMDb" href="https://www.imdb.com/title/${esc(m.imdb)}/">${logoImg('imdb', 'IMDb', 20) || 'IMDb'}</a>` : '',
-    `<a class="play tmdb${logoUrl('tmdb') ? ' logo' : ''}" target="_blank" rel="noopener" title="TMDB" href="${tmdbUrl}">${logoImg('tmdb', 'TMDB', 20) || 'TMDB'}</a>`,
-    `<a class="play rt${logoUrl('rt') ? ' logo' : ''}" target="_blank" rel="noopener" href="${rtUrl}" title="Rotten Tomatoes">${logoUrl('rt') ? `<span style="display:flex;gap:6px;align-items:center">${logoImg('rt', 'Rotten Tomatoes', 20)}${m.rt ? `<b style="color:#000">${esc(m.rt)}</b>` : ''}</span>` : '🍅 ' + (m.rt ? esc(m.rt) : 'RT')}</a>`,
+    isShow ? '' : `<a class="play" href="${co('play', m.video)}" title="${esc(t('ask_player'))}">▶ ${esc(bl(t('open_movie')).replace(/\s*(movie|фильм|фільм)\s*$/i, ''))}</a>`,
+    isShow ? '' : `<a class="play disk" href="${m.video}" title="${esc(t('open_in_browser'))}">${esc(bl(t('in_browser')))}</a>`,
+    isShow ? `<a class="play disk" href="${co('dir', m.folder)}" title="${esc(t('open_folder_t'))}">${esc(bl(t('open_folder')))}</a>`
+           : `<a class="play disk" href="${co('show', m.video)}" title="${esc(t('show_disk_t'))}">${esc(bl(t('show_disk')))}</a>`,
   ].join('');
   const hasPoster = !!m.poster;
   const metaBits = [
     m.year ? esc(m.year) : '',
     m.runtime ? esc(unit(m.runtime)) : '',
     m.rating ? '★ ' + esc(m.rating) + (m.rating_src ? ' ' + esc(m.rating_src) : '') : '',
-    m.rt ? '🍅 ' + esc(m.rt) : '',
+    m.rt ? 'RT ' + esc(m.rt) : '',
     m.quality ? `<span class="qbadge">${esc(m.quality)}</span>` : '',
     m.mpaa ? `<span class="chip">${esc(m.mpaa)}</span>` : '',
   ].filter(Boolean).join('<span>·</span>');
@@ -645,10 +663,10 @@ function openModal(i) {
       </div>
     </section>
     <div class="page">
-      ${m.plot ? `<h3>${esc(t('about'))}</h3><div class="plot">${esc(m.plot)}</div>` : ''}
-      <table class="meta">
+      ${m.plot ? `<div class="about"><h3>${esc(t('about'))}</h3><div class="plot">${esc(m.plot)}</div></div>` : ''}
+      <div class="meta">
         ${row(m.rating_src ? t('rating') + ' ' + m.rating_src : t('rating'), m.rating ? '★ ' + m.rating + (fmtVotes(m.votes) ? ' (' + fmtVotes(m.votes) + t('votes') + ')' : '') : '')}
-        ${row('Rotten Tomatoes', m.rt ? '🍅 ' + m.rt : '')}
+        ${row('Rotten Tomatoes', m.rt || '')}
         ${isShow ? row(t('cast'), showSummary(m)) : ''}
         ${row(isShow ? t('ep_len') : t('length'), unit(m.runtime))}
         ${row(isShow ? t('creators') : t('director'), m.directors.join(', '))}
@@ -658,13 +676,16 @@ function openModal(i) {
         ${row(t('age'), m.mpaa)}
         ${row(t('size'), unit(m.size))}
         ${row(isShow ? t('folder') : t('file'), isShow ? m.path : (m.path ? m.path + '/' : '') + m.file)}
-      </table>
+      </div>
+      <div class="xlinks">${xlinks}</div>
       ${techHtml(m)}
       ${isShow ? seasonsHtml(m) : ''}
     </div>`;
   modal.classList.add('open');
   modal.scrollTop = 0;
   document.body.style.overflow = 'hidden';
+  const hp = dialog.querySelector('.hplot'), ab = dialog.querySelector('.about');
+  if (hp && ab && hp.scrollHeight <= hp.clientHeight + 1) ab.remove();   // аннотация уже видна целиком
   try { history.pushState({ m: i }, '', '#m' + i); } catch (e) {}
   startHero(m);
 }
