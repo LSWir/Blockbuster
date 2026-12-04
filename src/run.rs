@@ -181,19 +181,6 @@ pub fn run_scan(
     }
     let logos = ctx.sync_logos(&root);
     ctx.hide_cache();
-    if !logos.links.is_empty() || !logos.unknown.is_empty() {
-        let tail = if logos.unknown.is_empty() {
-            String::new()
-        } else {
-            format!("; НЕ распознаны (проверьте имена): {}", logos.unknown.join(", "))
-        };
-        ctx.say(&format!(
-            "Логотипы: распознано {}, скопировано в .catalog_cache\\logos: {}{}",
-            logos.links.len(),
-            logos.copied,
-            tail
-        ));
-    }
 
     let html = ctx.render_html(&root, &data, &logos.links);
     let out_base = if ctx.out_dir.as_os_str().is_empty() { root.clone() } else { ctx.out_dir.clone() };

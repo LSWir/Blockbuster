@@ -314,7 +314,7 @@ export component MainWindow inherits Window {
     in-out property <bool> about-open: false;
     in-out property <int> lang: 0;
     in-out property <string> selected-drive;
-    in property <string> app-version: "0.5.6";
+    in property <string> app-version: "0.6.0";
     in property <[string]> drives;
     in property <[LogLine]> log-lines;
 
@@ -490,10 +490,6 @@ export component MainWindow inherits Window {
                 text: Tr.offline;
                 checked <=> root.offline;
             }
-            Chk {
-                text: Tr.embed-logos;
-                checked <=> root.embed-logos;
-            }
         }
 
         if root.running : Rectangle {
@@ -610,7 +606,7 @@ export component MainWindow inherits Window {
                     }
                 }
                 Text {
-                    text: Tr.previous + ": v0.5.5";
+                    text: Tr.previous + ": v0.5.8";
                     color: Pal.muted;
                     font-size: 11px;
                 }

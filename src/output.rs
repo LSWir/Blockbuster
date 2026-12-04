@@ -16,10 +16,23 @@ const POSTER_QUALITY: u8 = 80;
 const RATINGS_URL: &str = "https://datasets.imdbws.com/title.ratings.tsv.gz";
 const POPCORN_BUILTIN: &str = include_str!("../assets/Popcorn.json");
 const TEMPLATE: &str = include_str!("../assets/template.html");
-const FONTS: [(&str, &[u8]); 5] = [
+const BUILTIN_SVG: [(&str, &str); 8] = [
+    ("dts", include_str!("../assets/svg/dts.svg")),
+    ("dtshd", include_str!("../assets/svg/dtshd.svg")),
+    ("dtsx", include_str!("../assets/svg/dtsx.svg")),
+    ("dtsx_w", include_str!("../assets/svg/dtsx_w.svg")),
+    ("mp3", include_str!("../assets/svg/mp3.svg")),
+    ("imdb", include_str!("../assets/svg/imdb.svg")),
+    ("tmdb", include_str!("../assets/svg/tmdb.svg")),
+    ("rt", include_str!("../assets/svg/rt.svg")),
+];
+const FONTS: [(&str, &[u8]); 8] = [
+    ("bbGolos", include_bytes!("../assets/fonts/golos.woff")),
+    ("bbSofia", include_bytes!("../assets/fonts/sofia.woff")),
+    ("bbSofiaI", include_bytes!("../assets/fonts/sofiai.woff")),
+    ("bbJura", include_bytes!("../assets/fonts/jura.woff")),
     ("bbPlay", include_bytes!("../assets/fonts/play.woff")),
     ("bbNunito", include_bytes!("../assets/fonts/nunito.woff")),
-    ("bbDolmen", include_bytes!("../assets/fonts/dolmen.woff")),
     ("bbArsenal", include_bytes!("../assets/fonts/arsenal.woff")),
     ("bbMichroma", include_bytes!("../assets/fonts/michroma.woff")),
 ];
@@ -30,9 +43,10 @@ fn fonts_css() -> String {
         .iter()
         .map(|(name, bytes)| {
             format!(
-                "@font-face {{ font-family: {}; src: url(data:font/woff;base64,{}) format('woff'); font-weight: 100 900; }}",
+                "@font-face {{ font-family: {}; src: url(data:font/woff;base64,{}) format('woff'); font-weight: 1 1000; {} }}",
                 name,
-                b64(bytes)
+                b64(bytes),
+                if *name == "bbSofiaI" { "font-style: italic;" } else { "" }
             )
         })
         .collect::<Vec<_>>()
@@ -80,98 +94,7 @@ fn make_image_uri(path: &Path, max_w: u32, quality: u8) -> Result<String, String
     }
 }
 
-// ───────────── логотипы ─────────────
-pub const LOGO_KEYS: [&str; 30] = [
-    "imdb", "tmdb", "rt", "h264", "hevc", "av1", "vp9", "mpeg2", "mpeg4", "vc1", "dv", "hdr10", "hlg", "ac3", "eac3",
-    "eac3_atmos", "truehd", "truehd_atmos", "atmos", "dts", "dtshd_ma", "dtshd_hra", "dtshd", "dtsx", "aac", "flac",
-    "pcm", "opus", "vorbis", "mp3",
-];
-const LOGO_EXTS: [&str; 5] = [".png", ".svg", ".webp", ".jpg", ".jpeg"];
-
-fn logo_mime(ext: &str) -> &'static str {
-    match ext {
-        ".png" => "image/png",
-        ".svg" => "image/svg+xml",
-        ".webp" => "image/webp",
-        _ => "image/jpeg",
-    }
-}
-
-/// Имя файла → ключ логотипа: 'DTS-HD Master Audio.png' → 'dtshd_ma', 'eac3+JOC Atmos.png' → 'eac3_atmos'.
-pub fn logo_key(filename: &str) -> Option<String> {
-    let stem = stem_of(filename).to_lowercase();
-    if !stem.is_empty() && LOGO_KEYS.contains(&stem.as_str()) {
-        return Some(stem);
-    }
-    let c: String = stem.chars().filter(|ch| ch.is_ascii_lowercase() || ch.is_ascii_digit() || *ch == '+').collect();
-    if !c.is_empty() && LOGO_KEYS.contains(&c.as_str()) {
-        return Some(c);
-    }
-    let has_ = |s: &str| c.contains(s);
-    let atmos = has_("atmos");
-    let k = |s: &str| Some(s.to_string());
-    if has_("imdb") { return k("imdb"); }
-    if has_("tmdb") || has_("themoviedb") { return k("tmdb"); }
-    if has_("tomato") || c == "rt" { return k("rt"); }
-    if has_("truehd") { return if atmos { k("truehd_atmos") } else { k("truehd") }; }
-    if ["eac3", "ddp", "dd+", "digitalplus", "digital+"].iter().any(|x| has_(*x)) {
-        return if atmos || has_("joc") { k("eac3_atmos") } else { k("eac3") };
-    }
-    if atmos { return k("atmos"); }
-    if has_("dtsx") { return k("dtsx"); }
-    if has_("dts") && has_("hd") {
-        if has_("master") || c.ends_with("ma") { return k("dtshd_ma"); }
-        if has_("high") || has_("hra") { return k("dtshd_hra"); }
-        return k("dtshd");
-    }
-    if has_("dts") { return k("dts"); }
-    if has_("ac3") || has_("dolbydigital") { return k("ac3"); }
-    if has_("dolbyvision") || c == "dv" { return k("dv"); }
-    if has_("hdr10") { return k("hdr10"); }
-    if has_("hlg") { return k("hlg"); }
-    let table: [(&str, &[&str]); 13] = [
-        ("h264", &["h264", "avc", "x264"]),
-        ("hevc", &["h265", "hevc", "x265"]),
-        ("av1", &["av1"]),
-        ("vp9", &["vp9"]),
-        ("mpeg2", &["mpeg2"]),
-        ("mpeg4", &["mpeg4"]),
-        ("vc1", &["vc1"]),
-        ("aac", &["aac"]),
-        ("flac", &["flac"]),
-        ("opus", &["opus"]),
-        ("vorbis", &["vorbis"]),
-        ("mp3", &["mp3"]),
-        ("pcm", &["pcm"]),
-    ];
-    for (key, words) in table.iter() {
-        let key: &str = key;
-        if words.iter().any(|w| has_(*w)) {
-            return k(key);
-        }
-    }
-    None
-}
-
-/// Логотип → data-URI; крупные растровые уменьшаются до 128 px по большей стороне (файл остаётся небольшим).
-fn logo_data_uri(bytes: &[u8], ext: &str) -> String {
-    use image::imageops::FilterType;
-    const MAXSIDE: u32 = 128;
-    if ext != ".svg" {
-        if let Ok(img) = image::load_from_memory(bytes) {
-            if img.width() > MAXSIDE || img.height() > MAXSIDE {
-                let small = img.resize(MAXSIDE, MAXSIDE, FilterType::Lanczos3);
-                let mut buf: Vec<u8> = Vec::new();
-                if small.write_to(&mut std::io::Cursor::new(&mut buf), image::ImageFormat::Png).is_ok() {
-                    return format!("data:image/png;base64,{}", b64(&buf));
-                }
-            }
-        }
-    }
-    format!("data:{};base64,{}", logo_mime(ext), b64(bytes))
-}
-
-/// Результат синхронизации логотипов.
+/// Логотипы для HTML (встроенные SVG).
 pub struct Logos {
     pub links: Obj,
     pub unknown: Vec<String>,
@@ -310,96 +233,11 @@ impl Ctx {
         n
     }
 
-    /// Копирует папку logos (рядом с программой, затем <корень>\logos) в <корень>\.catalog_cache\logos.
-    pub fn sync_logos(&mut self, root: &Path) -> Logos {
-        let mut sources: Vec<(String, PathBuf)> = Vec::new(); // имя файла → путь (первая папка приоритетнее)
-        for base in [self.app_dir.join("logos"), root.join("logos")] {
-            if base.is_dir() {
-                let mut names = list_dir(&base);
-                names.sort();
-                for name in names {
-                    let p = base.join(&name);
-                    if p.is_file() && !sources.iter().any(|(n, _)| n.to_lowercase() == name.to_lowercase()) {
-                        sources.push((name, p));
-                    }
-                }
-            }
-        }
+    /// Встроенные SVG-логотипы (DTS, DTS-HD, mp3, IMDb, TMDB, Rotten Tomatoes) → data-URI для вставки в HTML.
+    pub fn sync_logos(&mut self, _root: &Path) -> Logos {
         let mut logos = Logos { links: Obj::new(), unknown: Vec::new(), copied: 0 };
-        if sources.is_empty() {
-            return logos;
-        }
-        // 1) ключ → файл (имена, совпадающие с ключом, приоритетнее «человеческих»)
-        let mut names: Vec<String> = sources.iter().map(|(n, _)| n.clone()).collect();
-        names.sort_by_key(|n| {
-            let st = stem_of(n).to_lowercase();
-            (!LOGO_KEYS.contains(&st.as_str()), n.to_lowercase())
-        });
-        let mut chosen: Vec<(String, String)> = Vec::new();
-        for name in names {
-            if !LOGO_EXTS.contains(&ext_lower(&name).as_str()) {
-                continue;
-            }
-            match logo_key(&name) {
-                None => logos.unknown.push(name),
-                Some(k) => {
-                    if !chosen.iter().any(|(ck, _)| *ck == k) {
-                        chosen.push((k, name));
-                    }
-                }
-            }
-        }
-        // 2) копия в .catalog_cache\logos (зеркало: лишние файлы удаляются)
-        let dest = self.cache_dir.join("logos");
-        let mut copy_err: Option<String> = None;
-        if !self.embed_logos {
-            let copy_res: std::io::Result<usize> = (|| {
-                std::fs::create_dir_all(&dest)?;
-                let mut copied = 0usize;
-                for (name, src) in &sources {
-                    let dst = dest.join(name);
-                    let (ms, md) = (std::fs::metadata(src)?, std::fs::metadata(&dst));
-                    let need = match md {
-                        Ok(d) => d.len() != ms.len() || mtime_secs(&d) < mtime_secs(&ms),
-                        Err(_) => true,
-                    };
-                    if need {
-                        std::fs::copy(src, &dst)?;
-                        copied += 1;
-                    }
-                }
-                for name in list_dir(&dest) {
-                    if !sources.iter().any(|(n, _)| *n == name) && dest.join(&name).is_file() {
-                        let _ = std::fs::remove_file(dest.join(&name));
-                    }
-                }
-                Ok(copied)
-            })();
-            match copy_res {
-                Ok(c) => logos.copied = c,
-                Err(e) => copy_err = Some(e.to_string()),
-            }
-        }
-        if !self.embed_logos && copy_err.is_none() && self.cache_in_root {
-            for (k, n) in &chosen {
-                put(&mut logos.links, k, format!(".catalog_cache/logos/{}", quote(n)));
-            }
-        } else {
-            if !self.embed_logos {
-                let why = copy_err.unwrap_or_else(|| "кэш вне корня диска".to_string());
-                self.say(&format!(
-                    "  ! не удалось скопировать логотипы в {}: {}\n    логотипы будут встроены в HTML",
-                    dest.display(),
-                    why
-                ));
-            }
-            for (k, n) in &chosen {
-                if let Some((_, src)) = sources.iter().find(|(sn, _)| sn == n) {
-                    if let Ok(bytes) = std::fs::read(src) {
-                        put(&mut logos.links, k, logo_data_uri(&bytes, &ext_lower(n)));
-                    }
-                }
-            }
+        for (k, svg) in BUILTIN_SVG.iter() {
+            put(&mut logos.links, k, format!("data:image/svg+xml;base64,{}", b64(svg.as_bytes())));
         }
         logos
     }
