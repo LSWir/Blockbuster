@@ -69,6 +69,8 @@ fn base_item(title: &str, year: &str, nfo: &Obj, online: &Obj) -> Obj {
     for k in ["genres", "directors", "actors", "countries"] {
         put(&mut o, k, nfo.get(k).cloned().unwrap_or(Value::Array(Vec::new())));
     }
+    // съёмочная группа с TMDB (продюсеры, композитор, оператор и т.д.)
+    put(&mut o, "crew", nfo.get("crew").cloned().unwrap_or(Value::Object(Obj::new())));
     o
 }
 
