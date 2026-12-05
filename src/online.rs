@@ -9,7 +9,7 @@ use std::io::Read;
 use std::path::PathBuf;
 use std::time::Duration;
 
-pub const CACHE_VERSION: i64 = 5; // при смене версии старый кэш обновляется автоматически
+pub const CACHE_VERSION: i64 = 7; // при смене версии старый кэш обновляется автоматически
 
 fn pair(k: &str, v: &str) -> (String, String) {
     (k.to_string(), v.to_string())
@@ -228,6 +228,46 @@ impl Ctx {
         put(&mut res, "tagline", tagline);
         put(&mut res, "genres", Value::from(genres));
         put(&mut res, "actors", Value::from(actors));
+        let crew_all = list_of(&credits, "crew");
+        let pick = |jobs: &[&str]| -> Vec<String> {
+            let mut out: Vec<String> = Vec::new();
+            for job in jobs {
+                for c in crew_all.iter().filter(|c| sv(c, "job") == *job) {
+                    let n = sv(c, "name");
+                    if !n.is_empty() && !out.contains(&n) {
+                        out.push(n);
+                    }
+                    if out.len() >= 2 {
+                        return out;
+                    }
+                }
+                if !out.is_empty() {
+                    break;
+                }
+            }
+            out
+        };
+        let mut crew = Obj::new();
+        let wanted: [(&str, Vec<&str>); 11] = [
+            ("produced", vec!["Producer"]),
+            ("casting", vec!["Casting", "Casting Director"]),
+            ("music", vec!["Original Music Composer", "Music", "Composer", "Music Composer"]),
+            ("edited", vec!["Editor", "Film Editor"]),
+            ("dop", vec!["Director of Photography", "Cinematography"]),
+            ("screenplay", vec!["Screenplay", "Writer", "Teleplay"]),
+            ("book", vec!["Novel", "Book", "Author"]),
+            ("story", vec!["Story", "Original Story"]),
+            ("costume", vec!["Costume Design", "Costume Designer"]),
+            ("exec", vec!["Executive Producer"]),
+            ("assoc", vec!["Associate Producer"]),
+        ];
+        for (k, jobs) in wanted.iter() {
+            let v = pick(jobs);
+            if !v.is_empty() {
+                crew.insert(k.to_string(), Value::from(v));
+            }
+        }
+        put(&mut res, "crew", Value::Object(crew));
         put(&mut res, "rating", if va > 0.0 { format!("{:.1}", va) } else { String::new() });
         put(&mut res, "rating_src", if va > 0.0 { "TMDB" } else { "" });
         put(&mut res, "votes", sv(&d, "vote_count"));

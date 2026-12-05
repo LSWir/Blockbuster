@@ -80,6 +80,18 @@ BLOCKBUSTER (Rust + Slint) — один лёгкий .exe без Python, бра�
 ─── v0.4.13 ───
 • Документальный фильм из одного файла больше не подменяется одноимённым сериалом: если найденный сериал не совпадает по году с годом в имени, ищется фильм («Cradle to Grave (2017)»).
 
+─── v0.7.1 ───
+• Подписи должностей вплотную к имени (DirectorDrew Goddard), пробел — после значения; межстрочный интервал в блоке сведений уменьшен.
+• Расширен список должностей TMDB: Original Music Composer / Music / Composer, Casting / Casting Director, Cinematography,
+  Screenplay / Writer / Teleplay, «Based on the book by» (Novel / Book / Author), «Story by» (Story / Original Story) и др.
+  Версия кэша онлайн-данных снова повышена — первое сканирование заново запросит TMDB.
+
+─── v0.7.0 ───
+• Состав съёмочной группы с TMDB (если есть): Produced by, Casting by, Music composed by, Edited by, Director of photography,
+  Screenplay by, Costume designer, Executive producers, Associate producer — сразу после Cast, тем же шрифтом.
+  Не более двух фамилий на должность («A and B»). Версия кэша онлайн-данных обновлена: первое сканирование заново запросит TMDB.
+• Число голосов в скобках — тонким начертанием: «★ 7.1 IMDb (182 K votes)».
+
 ─── v0.6.6 ───
 • Runtime, Size и File после субтитров оформлены так же, как блоки Video / Audio / Subtitles (обычный шрифт, подпись слева).
 
