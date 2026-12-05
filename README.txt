@@ -1,4 +1,4 @@
-BLOCKBUSTER (Rust + Slint) — A Single Lightweight .exe Without Python, Browser, or Qt
+BLOCKBUSTER (Rust + Slint) — A Single  *.exe Without Python, Browser, or Qt
 
 This is a Rust port of the utility featuring a Slint-based UI (dark theme) and the exact same core engine as the Python version.
 It generates the same output: index.html, log.txt, and a hidden .catalog_cache folder on the selected drive.
