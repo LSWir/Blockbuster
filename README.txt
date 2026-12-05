@@ -1,179 +1,50 @@
-BLOCKBUSTER (Rust + Slint) — один лёгкий .exe без Python, браузера и Qt
-=======================================================================
-Это порт утилиты на Rust. Окно на Slint (тёмная тема), ядро — то же, что в Python-версии.
-Каталог получается тот же: index.html + log.txt + скрытая папка .catalog_cache на выбранном диске.
 
-СБОРКА (один раз, на Windows)
-  1. Установите Rust: https://rustup.rs (тулчейн x86_64-pc-windows-msvc) и Visual Studio Build Tools
-     (компонент «Разработка классических приложений на C++»).
-  2. Запустите build.bat → появится папка Blockbuster_portable (Blockbuster.exe).
-     Либо вручную:  cargo build --release   → target\release\Blockbuster.exe
-  3. Проверка ядра (необязательно): test.bat  (cargo test).
+BLOCKBUSTER (Rust + Slint) — A Single Lightweight .exe Without Python, Browser, or Qt
 
-ЧТО ЛЕЖИТ РЯДОМ С Blockbuster.exe (всё необязательно)
-  Popcorn.json      — своя анимация шапки (иначе используется встроенная)
-  ffprobe.exe, ffmpeg.exe (можно в подпапках ffmpeg\ или bin\) — дорожки, субтитры, обложки из MKV
-  catalog_config.json — ключи и настройки; создаётся из окна («Ключи и настройки → Сохранить»).
-                        Формат совместим с Python-версией; старый файл можно просто скопировать.
-  libraries.json    — список сканированных дисков (для кнопок «Открыть фильм» в HTML), создаётся сам.
-
-ВСТАВКА КЛЮЧЕЙ
-  Ctrl+V в поле работает при английской раскладке. При любой раскладке — кнопка «Вставить» справа от поля.
-
-КНОПКИ В HTML («Открыть фильм», «Показать на диске»)
-  Протокол catalogopen:// регистрируется автоматически при первом сканировании (HKCU, права админа не нужны).
-  Вручную:  Blockbuster.exe --register [буква_диска]   /   Blockbuster.exe --unregister
-  Если переместили exe в другую папку — просканируйте диск заново или выполните --register.
-
-ОГРАНИЧЕНИЯ ЭТОЙ ВЕРСИИ
-  Только окно (консольного режима нет). Режимы --open/--register/--unregister работают без окна.
-  При закрытии окна во время сканирования программа сначала останавливается и сохраняет найденное в кэш.
-
-─── v0.4.0 ───
-• Кнопка «?» в правом верхнем углу: версия, описание, ссылки (TMDB, OMDb, IMDb datasets, ffprobe, GitHub).
-• Язык интерфейса: Русский / English / Українська (сообщения самого сканера в логе остаются русскими).
-• Тема: светлая / тёмная. Выбор запоминается в catalog_config.json (ui_language, ui_theme).
-
-─── v0.4.1 ───
-• Язык интерфейса (English / Українська / Русский) теперь определяет и язык каталога index.html:
-  интерфейс страницы, описания, жанры, названия и постеры берутся из TMDB на выбранном языке;
-  если на нём нет — используется оригинальный/английский вариант, затем обложка из mkv.
-  Кэш хранится отдельно для каждого языка. Чтобы получить каталог на новом языке — просто запустите сканирование.
-• Убрана подпись под логотипом (она есть в окне «?»).
-
-─── v0.4.5 ───
-• Лог сканера в окне и в log.txt переводится на язык интерфейса (English / Українська).
-• Полный лог последнего сканирования: scan_log.txt рядом с Blockbuster.exe (каждый запуск перезаписывает файл).
-• Язык сканирования берётся прямо из окна в момент нажатия «Сканировать»; в логе есть строка «Язык каталога: …».
-
-─── v0.4.6 ───
-• Исправлено: страница каталога не переводилась (ошибка JavaScript — вкладки пустые, всё по-русски). Теперь язык страницы = язык интерфейса.
-• Анимация Popcorn в окне «?» рядом с названием и версией.
-
-─── v0.4.7 ───
-• По умолчанию интерфейс запускается на английском (дальше запоминается выбранный язык).
-• В диспетчере задач процесс называется просто «Blockbuster».
-• Вкладка браузера называется «Blockbuster» на всех языках; Blockbuster.ico встроен в index.html как favicon.
-
-─── v0.4.8 ───
-• Точнее подбор фильма на TMDB: ищем с годом и без, выбираем по точному совпадению названия, близости года и числу голосов
-  («The Way Way Back (2013)» больше не превращается в «The Way Back» 2010; «Companion (2024)» — в малоизвестный фильм).
-• HDDVDRip / HDTV / UHD / Remux больше не попадают в название («Ocean's Twelve»).
-• Версия кэша 4: при первом запуске найденное онлайн перепроверяется (это однократно дольше обычного).
-• В index.html внизу — переключатель темы Тёмная / Светлая (запоминается в браузере).
-
-─── v0.4.9 ───
-• Год в имени файла важнее года папки: «The Thing (1982-2011)» → The.Thing.1982 и The.Thing.2011 теперь разные фильмы.
-• Длинный текст в полях (например, список папок для пропуска) больше не растягивает и не ломает окно.
-
-─── v0.4.10 ───
-• Флажок «auto-scroll log» — в правом нижнем углу под окном лога; переключатель темы на странице — меньше и справа внизу.
-
-─── v0.4.11 ───
-• Теги Matroska внутри mkv (MOVIE/TITLE, DATE_RELEASED, IMDB, SUMMARY, GENRE, DIRECTOR, ACTOR, LAW_RATING) читаются через ffprobe.
-  Теги — самый последний источник (в них часто пишут данные релиз-группы): используются, только если нет .nfo и ничего не дал онлайн-поиск (или включён режим «без интернета»). На поиск они не влияют.
-  Кэш ffprobe обновится (версия 6): первый скан прочитает файлы заново.
-
-─── v0.4.12 ───
-• Теги mkv больше не участвуют в поиске (ни IMDB, ни название, ни год) — только заполняют пустые поля в крайнем случае.
-
-─── v0.4.13 ───
-• Документальный фильм из одного файла больше не подменяется одноимённым сериалом: если найденный сериал не совпадает по году с годом в имени, ищется фильм («Cradle to Grave (2017)»).
-
-─── v0.8.0 ───
-• Страница фильма: вместо «← Close» кнопка-крестик слева сверху, справа сверху стрелки ← → для перехода к предыдущему/следующему
-  фильму из текущего списка (с эффектом смахивания). Также клавиши ← → и свайп на тач-экране; Esc — закрыть.
-• Блок под Movie Letters: пробелы между именем и фамилией уже; диакритика (š, č, ř, ž, ğ, ş, ā, ł, ø…) заменяется обычными буквами,
-  апостроф-окина (ʻ) — обычным апострофом, неподдерживаемые знаки убираются.
-
-─── v0.7.3 ───
-• Связка «and» в съёмочной группе — того же размера, что и подпись должности.
-• Иконка TMDB инвертируется на светлой теме; слоган в шапке читаем на светлой теме.
-
-─── v0.7.2 ───
-• Исправлено: съёмочная группа с TMDB (продюсеры, композитор, оператор…) не попадала в карточку — теперь попадает (нужно пересканировать).
-• Межстрочный интервал в блоке под Movie Letters ещё меньше; иконки IMDb / TMDB / RT ближе к тексту.
-
-─── v0.7.1 ───
-• Подписи должностей вплотную к имени (DirectorDrew Goddard), пробел — после значения; межстрочный интервал в блоке сведений уменьшен.
-• Расширен список должностей TMDB: Original Music Composer / Music / Composer, Casting / Casting Director, Cinematography,
-  Screenplay / Writer / Teleplay, «Based on the book by» (Novel / Book / Author), «Story by» (Story / Original Story) и др.
-  Версия кэша онлайн-данных снова повышена — первое сканирование заново запросит TMDB.
-
-─── v0.7.0 ───
-• Состав съёмочной группы с TMDB (если есть): Produced by, Casting by, Music composed by, Edited by, Director of photography,
-  Screenplay by, Costume designer, Executive producers, Associate producer — сразу после Cast, тем же шрифтом.
-  Не более двух фамилий на должность («A and B»). Версия кэша онлайн-данных обновлена: первое сканирование заново запросит TMDB.
-• Число голосов в скобках — тонким начертанием: «★ 7.1 IMDb (182 K votes)».
-
-─── v0.6.6 ───
-• Runtime, Size и File после субтитров оформлены так же, как блоки Video / Audio / Subtitles (обычный шрифт, подпись слева).
-
-─── v0.6.5 ───
-• Порядок сведений: Studio … presents · Director · Cast · Country · Age rating (сверху, по центру); рейтинг с числом голосов — в шапке («★ 7.1 IMDb (140 K votes)»);
-  Runtime, Size и File — ниже, после дорожек и субтитров. Строки Rating/Rotten Tomatoes в блоке убраны.
-
-─── v0.6.4 ───
-• Блок сведений — сплошным текстом по центру с переносами (как в вашем примере): мелкие подписи + крупные значения шрифтом Movie Letters Cyrillic.
-
-─── v0.6.3 ───
-• Кнопки PLAY / IN BROWSER / SHOW ON DISK — в стиле «css-button-hover-glow-effect»: тёмные, при наведении разноцветное свечение.
-
-─── v0.6.2 ───
-• Подписи DTS-HD («Master Audio», «High Resolution Audio»): верх заглавных букв на уровне «HD», «g» не выходит за рамку.
-• Блок сведений (рейтинг … файл) набран шрифтом Movie Letters Cyrillic по центру, как титры на постере; под ним
-  монохромные ссылки-иконки IMDb / TMDB / Rotten Tomatoes без фона. Оценка RT — в строке сведений.
-• Кнопки: PLAY / IN BROWSER / SHOW ON DISK (без эмодзи, прозрачные с рамкой).
-• Раздел About скрывается, если аннотация целиком помещается в шапке (не дублируется).
-
-─── v0.6.1 ───
-• Подписи «Master Audio», «High Resolution Audio» и «AAC» опущены на линию низа логотипа.
-
-─── v0.6.0 ───
-• Шрифты страницы: Golos Text — интерфейс (шапка, поиск, разделы, жанры), Sofia Sans Extra Condensed — названия,
-  Sofia Sans Extra Condensed Italic — слоган, Jura — строка «Фильм · жанры» на странице фильма. Все встроены в index.html.
-• Красный акцент заменён нейтральным серым (кнопки, активный раздел, метки 1080p/SD/4K).
-• Субтитры: слева иконка [CC] на сплошном инвертированном фоне, рядом в рамке формат (SRT, ASS, PGS…).
-• Кнопка Rotten Tomatoes (логотип) показывается всегда — как ссылка на поиск; оценка рядом, если она есть.
-  Примечание: оценку RT отдаёт только OMDb и далеко не для всех фильмов.
-
-─── v0.5.8 ───
-• DTS:X — логотип DTSX.svg (для тёмной темы встроена светлая версия надписи). Подпись «Master Audio» выровнена строго по центру.
-
-─── v0.5.7 ───
-• Папка logos и PNG-логотипы удалены, галочка «один файл» убрана: все логотипы теперь встроены в программу как SVG
-  (DTS, DTS-HD, mp3, IMDb, TMDB, Rotten Tomatoes) и в шрифты (Dolby, Opus, подписи Master Audio / High Resolution Audio).
-  Шрифт Dolmen удалён. Значки видеокодеков/HDR/PCM/Vorbis — текстовые.
-
-─── v0.5.6 ───
-• DTS HD: подписи «Master Audio» / «High Resolution Audio» — с заглавной буквы, выровнены по вертикали по центру.
-
-─── v0.5.5 ───
-• Значки аудиокодеков стали компактнее (высота ~20 px), все надписи в один ряд; DTS HD без тире, «HD» серым.
-
-─── v0.5.4 ───
-• Значки аудиокодеков (Dolby Digital / Digital Plus / Atmos / TrueHD, DTS / DTS-HD / DTS:X, FLAC, Opus, AAC)
-  теперь рисуются встроенными шрифтами и SVG (assets/fonts), цвет меняется вместе с темой (светлый/тёмный).
-  Свои PNG для этих кодеков больше не используются; для видеокодеков, HDR, MP3, PCM, Vorbis, IMDb и т.д.
-  по-прежнему работает папка logos. Шрифты ужаты до нужных символов (~55 КБ), страница остаётся автономной.
-
-─── v0.5.3 ───
-• Фон TMDB убран (низкое разрешение). После двух семплов кадр остаётся и в течение 20 с постепенно размывается,
-  затем снова семплы. Если браузер не умеет воспроизвести файл — размытый постер.
-
-─── v0.5.2 ───
-• Плавное затемнение (fade in / fade out): между постером/фоном и видео, а также между двумя семплами (25% и 50%).
-
-─── v0.5.1 ───
-• Шапка страницы фильма: кроме семплов с диска (по 10 с с 25% и 50%) используется фон (backdrop) с TMDB.
-  Цикл: семплы 10+10 с → фон TMDB 20 с (если фона нет — стоп-кадр) → снова семплы, по кругу.
-• Если браузер не умеет воспроизвести файл (например, HEVC без аппаратной поддержки) — постоянно фон TMDB,
-  если и его нет — размытый постер.
-• Версия кэша онлайн-данных обновлена: первое сканирование после обновления заново запросит TMDB
-  (чтобы получить фоны). Размер index.html вырастет примерно на 60–100 КБ на каждую карточку с фоном.
-
-─── v0.5.0 ───
-• Карточка фильма в index.html — полноэкранная страница в стиле Apple TV: слева постер, справа название, жанры, описание, год, длительность, рейтинги, кнопки.
-• Шапка — видео прямо с файла на диске, без звука: 10 с с отметки 25% и 10 с с отметки 50% хронометража, затем стоп-кадр. Для сериала — первая серия.
-• Если браузер не умеет воспроизвести файл (например, HEVC без аппаратной поддержки) — вместо видео остаётся размытый постер.
-• Кнопка «← Закрыть», Esc и кнопка «Назад» браузера закрывают страницу. Видео не воспроизводится при включённом в системе «уменьшении движения».
+This is a Rust port of the utility featuring a Slint-based UI (dark theme) and the exact same core engine as the Python version.
+It generates the same output: index.html, log.txt, and a hidden .catalog_cache folder on the selected drive.
+BUILD (One-time setup on Windows)
+1. Install Rust: https://rustup.rs (x86_64-pc-windows-msvc toolchain) and Visual Studio Build Tools ("Desktop development with C++" workload).
+2. Run build.bat → this creates the Blockbuster_portable folder containing Blockbuster.exe.
+Alternatively, build manually: cargo build --release → target\release\Blockbuster.exe.
+3. Core engine tests (optional): test.bat (cargo test).
+OPTIONAL FILES NEXT TO Blockbuster.exe
+Popcorn.json          — Custom header animation (falls back to the built-in animation if omitted).
+ffprobe.exe, ffmpeg.exe (can be placed in ffmpeg\ or bin\ subfolders) — Extracts audio tracks, subtitles, and cover art from MKV files.
+catalog_config.json   — API keys and settings; generated via the UI ("Keys & Settings → Save"). Fully compatible with the Python version (you can simply copy your old config file).
+libraries.json        — List of scanned drives (used for the "Play" buttons in HTML); generated automatically.
+PASTING API KEYS
+Ctrl+V works when using the English keyboard layout. For any layout, use the "Paste" button to the right of the input field.
+HTML ACTION BUTTONS ("Play", "Show on disk")
+The catalogopen:// protocol is registered automatically on the first scan (under HKCU, no admin rights required).
+Manual commands: Blockbuster.exe --register [drive_letter] / Blockbuster.exe --unregister.
+If you move the .exe to a different folder, re-scan a drive or run --register again.
+LIMITATIONS
+GUI mode only (no console UI). The --open, --register, and --unregister flags run silently without opening a window.
+Closing the window during a scan safely stops the process and saves all progress to the cache.
+FEATURES & CHANGELOG SUMMARY
+Interface & Scanning
+• "?" button in the top right corner: displays description, links (TMDB, OMDb, IMDb datasets, ffprobe, GitHub).
+• Interface language: English / Ukrainian / Russian (defaults to English on first launch, then remembers your choice).
+• UI theme: light / dark, saved in catalog_config.json (ui_language, ui_theme).
+• The selected UI language automatically sets the language of the generated index.html catalog (UI elements, descriptions, genres, titles, and posters fetched from TMDB, falling back to original/English or embedded MKV covers). Caches are stored separately per language.
+• Scanner logs in the UI window and log.txt are translated into the selected interface language. A full log of the most recent scan is saved to scan_log.txt next to Blockbuster.exe.
+• "Auto-scroll log" checkbox in the bottom right corner beneath the log window.
+• Long text in input fields (such as excluded folder lists) no longer stretches or breaks the window layout.
+• Process appears simply as "Blockbuster" in Task Manager; browser tabs are titled "Blockbuster" across all languages with an embedded favicon.
+Metadata & File Parsing
+• Smarter TMDB matching: searches both with and without the release year, prioritizing exact title matches, year proximity, and vote counts.
+• Release tags (HDDVDRip, HDTV, UHD, Remux, etc.) are stripped so they do not pollute movie titles.
+• Filename year takes priority over folder year (e.g., The.Thing.1982 and The.Thing.2011 inside a The Thing (1982-2011) folder are recognized as distinct movies).
+• Single-file documentaries are no longer misidentified as TV series with the same name if the release year doesn't match.
+• Matroska tags inside MKV files (MOVIE/TITLE, DATE_RELEASED, IMDB, SUMMARY, GENRE, DIRECTOR, ACTOR, LAW_RATING) are read via ffprobe as a last-resort fallback to fill empty fields when .nfo files and online lookups yield nothing (or in offline mode).
+• Expanded TMDB crew roles: includes Producers, Casting, Music Composer, Editor, Director of Photography, Screenplay/Writer, Costume Designer, Executive/Associate Producers, and "Based on" / "Story by" credits (up to two names per role).
+Catalog Page & Movie Details Design
+• Apple TV-style full-screen movie page: poster on the left; title, genres, synopsis, year, runtime, ratings, and action buttons on the right.
+• Navigation: top-left close button (×), top-right ← → arrows (plus keyboard arrow keys and touch swipe support) to cycle through the current list with a slide transition, and Esc to close.
+• Live video preview header: plays two silent 10-second clips directly from the local video file (at the 25% and 50% marks; first episode for TV series) with smooth fade-in/fade-out transitions, gradually blurring the still frame over 20 seconds afterward. Falls back to a blurred poster if the browser cannot decode the file (e.g., HEVC without hardware acceleration) or if "Reduce Motion" is enabled in the OS.
+• Embedded typography: Golos Text for UI, Sofia Sans Extra Condensed for titles and italic taglines, and Jura for metadata lines—all embedded directly into index.html for 100% offline portability.
+• Classic movie-poster billing block: credits (Studio presents · Director · Cast · Crew · Country · Age rating) are centered in Movie Letters Cyrillic with tight spacing and normalized diacritics, paired with monochrome IMDb, TMDB, and Rotten Tomatoes icon links.
+• Vector codec & subtitle badges: Dolby (Digital, Digital Plus, Atmos, TrueHD), DTS / DTS-HD / DTS:X, FLAC, Opus, AAC, and [CC] subtitle format badges (SRT, ASS, PGS) are rendered using embedded SVG and subset fonts (~55 KB) that automatically adapt to light and dark themes.
+• Action buttons (PLAY, IN BROWSER, SHOW ON DISK) feature a dark transparent bordered design with a multi-color CSS hover glow effect.
+• Compact light/dark theme switcher located in the bottom right corner of the catalog page (saved in browser storage).
