@@ -128,6 +128,7 @@
   .cb.s { background: #243a2b; color: #c9e8c9; }
   .cb.img { background: #fff; padding: 2px 6px; }
   /* ── сведения в стиле постерных титров ── */
+  #modal .hero .tag { color: #e4e4e8; }
   .lt { font-weight: 300; opacity: .72; }
   .meta { text-align: center; font-family: bbMovie, bbGolos, sans-serif; margin: 20px auto 6px; max-width: 900px; line-height: .98; }
   .mr { display: inline; margin-right: .5em; }
@@ -138,6 +139,7 @@
   .xlinks { display: flex; justify-content: center; gap: 30px; align-items: center; margin: 2px 0 24px; }
   .xl { display: inline-flex; align-items: center; color: var(--muted); text-decoration: none; font-family: bbMovie, sans-serif; letter-spacing: .1em; opacity: .75; transition: opacity .2s; }
   .xl:hover { opacity: 1; }
+  :root[data-theme="light"] .xl-tmdb img { filter: grayscale(1) invert(1); }
   .xl img { display: block; height: 24px; width: auto; filter: grayscale(1) brightness(1.8); }
   .hero .btns { gap: 14px; }
   /* кнопки с разноцветным свечением при наведении (css-button-hover-glow-effect) */
@@ -515,9 +517,9 @@ function render() {
 const CREW = [['produced', 'cr_produced'], ['casting', 'cr_casting'], ['music', 'cr_music'], ['edited', 'cr_edited'], ['dop', 'cr_dop'], ['screenplay', 'cr_screenplay'], ['book', 'cr_book'], ['story', 'cr_story'], ['costume', 'cr_costume'], ['exec', 'cr_exec'], ['assoc', 'cr_assoc']];
 function crewRows(m) {
   const c = m.crew || {};
-  return CREW.map(([k, lk]) => { const n = (c[k] || []).slice(0, 2); return n.length ? row(t(lk), n.join(' ' + t('and') + ' ')) : ''; }).join('');
+  return CREW.map(([k, lk]) => { const n = (c[k] || []).slice(0, 2); return n.length ? row(t(lk), n.join(' '), n.map(esc).join(` <span class="ml">${esc(t('and'))}</span> `)) : ''; }).join('');
 }
-function row(label, val) { return val ? `<div class="mr"><span class="ml">${label}</span><span class="mv">${esc(val)}</span></div>` : ''; }
+function row(label, val, html) { return val ? `<div class="mr"><span class="ml">${label}</span><span class="mv">${html || esc(val)}</span></div>` : ''; }
 
 const LIB = __LIB__;           // корень библиотеки (диск), нужен для ссылок «открыть / показать на диске»
 const co = (action, path) => `catalogopen://${action}/${encodeURIComponent(LIB.root)}/${path}`;
@@ -632,7 +634,7 @@ function openModal(i) {
   const tmdbUrl = m.tmdb ? `https://www.themoviedb.org/${m.tmdb_media || (isShow ? 'tv' : 'movie')}/${encodeURIComponent(m.tmdb)}`
                          : `https://www.themoviedb.org/search?query=${q}`;
   const rtUrl = `https://www.rottentomatoes.com/search?search=${q}`;
-  const lnk = (k, name, href, txt) => `<a class="xl" target="_blank" rel="noopener" title="${name}" href="${href}">${logoImg(k, name, 22) || txt}</a>`;
+  const lnk = (k, name, href, txt) => `<a class="xl xl-${k}" target="_blank" rel="noopener" title="${name}" href="${href}">${logoImg(k, name, 22) || txt}</a>`;
   const xlinks = [m.imdb ? lnk('imdb', 'IMDb', `https://www.imdb.com/title/${esc(m.imdb)}/`, 'IMDb') : '', lnk('tmdb', 'TMDB', tmdbUrl, 'TMDB'), lnk('rt', 'Rotten Tomatoes', rtUrl, 'RT')].join('');
   const bl = s => String(s).replace(/^[^\p{L}]+/u, '');
   const buttons = [
