@@ -154,8 +154,17 @@ fn video_info(s: &Value) -> Value {
             hdr.push("dv".to_string());
         }
     }
+    let hdr10p = match s.get("side_data_list") {
+        Some(Value::Array(list)) => list.iter().any(|x| {
+            let t = gs(x, "side_data_type").to_lowercase();
+            t.contains("2094-40") || t.contains("hdr10+")
+        }),
+        _ => false,
+    };
     let ct = gs(s, "color_transfer");
-    if ct == "smpte2084" {
+    if ct == "smpte2084" && hdr10p {
+        hdr.push("hdr10p".to_string());
+    } else if ct == "smpte2084" {
         hdr.push("hdr10".to_string());
     } else if ct == "arib-std-b67" {
         hdr.push("hlg".to_string());

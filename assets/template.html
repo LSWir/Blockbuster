@@ -181,6 +181,13 @@
   :root[data-theme="light"] .cb.bx { background: transparent; color: #111; border-color: rgba(0,0,0,.3); }
 
   .cb.img img { height: 16px; display: block; }
+  /* серые значки видео (HEVC, H.264, HDR10+, Dolby Vision) */
+  .vi { display: inline-flex; align-items: center; }
+  .vi img { height: 20px; width: auto; display: block; filter: grayscale(1) invert(1); opacity: .62; }
+  .vi-hdr10p img { height: 13px; }
+  .tv.vid { padding-left: 111px; }
+  @media (max-width: 640px) { .tv.vid { padding-left: 0; } }
+  :root[data-theme="light"] .vi img { filter: grayscale(1); opacity: .6; }
   @media (max-width: 640px) { .trow { flex-direction: column; gap: 4px; } }
   footer { margin-top: 28px; padding-top: 14px; border-top: 1px solid var(--line); color: var(--muted); font-size: 13px; line-height: 1.5; }
   footer a { color: #8ab4f8; }
@@ -554,7 +561,7 @@ const LOGOS = __LOGOS__;       // встроенные SVG-логотипы (DTS
 const LOGO_FALLBACK = {};
 const logoUrl = key => LOGOS[key] || (LOGO_FALLBACK[key] || []).map(k => LOGOS[k]).find(Boolean) || '';
 const logoImg = (key, alt, h) => logoUrl(key) ? `<img src="${logoUrl(key)}" alt="${esc(alt)}" style="height:${h}px;display:block">` : '';
-const HDR_LABEL = { dv: 'Dolby Vision', hdr10: 'HDR10', hlg: 'HLG' };
+const HDR_LABEL = { dv: 'Dolby Vision', hdr10: 'HDR10', hdr10p: 'HDR10+', hlg: 'HLG' };
 
 function fmtVotes(v) {
   const n = parseInt(v);
@@ -598,6 +605,7 @@ function audioBadge(key, label) {
   return R[key] ? `<span class="cb bx" title="${esc(label)}">${R[key]}</span>` : '';
 }
 function cb(key, label, cls) {
+  if (cls === 'v' || cls === 'hdr') { const u = logoUrl(key); if (u) return `<span class="vi vi-${key}" title="${esc(label)}"><img src="${u}" alt="${esc(label)}"></span>`; }
   const bx = cls === 'a' ? audioBadge(key, label) : '';
   if (bx) return bx;
   const uri = logoUrl(key);
@@ -611,7 +619,7 @@ function techHtml(m) {
   const note = m.kind === 'show' ? '<em>' + esc(t('first_ep')) + '</em>' : '';
   let h = '<div class="tech">';
   if (v) {
-    h += `<div class="trow"><div class="tl">${t('video')}${note}</div><div class="tv">
+    h += `<div class="trow"><div class="tl">${t('video')}${note}</div><div class="tv vid">
       ${cb(v.key, v.codec, 'v')}${v.hdr.map(k => cb(k, HDR_LABEL[k] || k, 'hdr')).join('')}
       ${v.bits > 8 ? `<span class="cb ch">${v.bits}-bit</span>` : ''}
       ${m.resolution ? `<span class="cb ch">${esc(m.resolution)}</span>` : ''}
