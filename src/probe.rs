@@ -8,7 +8,7 @@ use serde_json::Value;
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
-pub const PROBE_VERSION: i64 = 6; // при смене версии кэш ffprobe пересоздаётся
+pub const PROBE_VERSION: i64 = 7; // при смене версии кэш ffprobe пересоздаётся
 
 fn lang_name(code: &str) -> String {
     let c = code.trim().to_lowercase();
@@ -173,6 +173,18 @@ fn video_info(s: &Value) -> Value {
     put(&mut o, "key", key);
     put(&mut o, "codec", label);
     put(&mut o, "bits", depth);
+    let mut vbr: i64 = 0;
+    let vtags = tag_map(s);
+    let vcands: Vec<String> = vec![gs(s, "bit_rate"), so(&vtags, "bps"), so(&vtags, "bps-eng"), so(&vtags, "bit_rate")];
+    for v in vcands {
+        if let Ok(f) = v.trim().parse::<f64>() {
+            vbr = f as i64;
+            if vbr > 0 {
+                break;
+            }
+        }
+    }
+    put(&mut o, "kbps", ((vbr as f64) / 1000.0).round() as i64);
     put(&mut o, "hdr", Value::from(hdr));
     Value::Object(o)
 }
@@ -394,6 +406,23 @@ pub fn parse_probe(data: &Value) -> Option<Obj> {
             atracks.push(audio_track(s, &tags));
         } else if ct == "subtitle" {
             stracks.push(sub_track(s, &tags));
+        }
+    }
+    // если у видеопотока нет битрейта — оценка: общий битрейт файла минус сумма звуковых дорожек (только когда у всех дорожек битрейт известен)
+    let fmt_br: f64 = match data.get("format").and_then(|f| f.get("bit_rate")) {
+        Some(Value::String(s)) => s.trim().parse::<f64>().unwrap_or(0.0),
+        Some(Value::Number(n)) => n.as_f64().unwrap_or(0.0),
+        _ => 0.0,
+    };
+    let a_known = atracks.iter().all(|x| x.get("kbps").and_then(|k| k.as_i64()).unwrap_or(0) > 0);
+    let a_sum: i64 = atracks.iter().map(|x| x.get("kbps").and_then(|k| k.as_i64()).unwrap_or(0)).sum();
+    if let Some(Value::Object(vi)) = res.get_mut("vinfo") {
+        let cur = vi.get("kbps").and_then(|k| k.as_i64()).unwrap_or(0);
+        if cur <= 0 && fmt_br > 0.0 && a_known {
+            let est = (fmt_br / 1000.0).round() as i64 - a_sum;
+            if est > 100 {
+                vi.insert("kbps".to_string(), Value::from(est));
+            }
         }
     }
     put(&mut res, "audio", Value::from(langs));

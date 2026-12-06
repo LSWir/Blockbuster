@@ -627,6 +627,7 @@ function techHtml(m) {
       ${cb(v.key, v.codec, 'v')}${v.hdr.map(k => cb(k, HDR_LABEL[k] || k, 'hdr')).join('')}
       ${v.bits > 8 ? `<span class="cb ch">${v.bits}-bit</span>` : ''}
       ${m.resolution ? `<span class="cb ch">${esc(m.resolution)}</span>` : ''}
+      ${v.kbps ? `<span class="cb ch">${v.kbps >= 1000 ? (v.kbps / 1000).toFixed(1).replace(/\.0$/, '') + t('mbps') : v.kbps + t('kbps')}</span>` : ''}
     </div></div>`;
   }
   if (A.length) {
