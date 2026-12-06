@@ -171,6 +171,8 @@
   .cb.bx .nun { font-family: bbNunito, sans-serif; font-weight: 800; font-size: 9px; letter-spacing: .1em; opacity: .85; }
   .cb.bx .tr { font-family: bbPlay, sans-serif; font-weight: 700; font-size: 9px; letter-spacing: .1em; }
   .cb.bx img { display: block; height: 14px; width: auto; }
+  .cb.bx img.opl { height: 11px; }
+  .cb.bx img.vbl { height: 17px; margin: -2px 0; }
   .cb.bx img.thl { display: none; }
   :root[data-theme="light"] .cb.bx img.thl { display: block; }
   :root[data-theme="light"] .cb.bx img.thd { display: none; }
@@ -600,7 +602,8 @@ function audioBadge(key, label) {
     dtshd_ma: dts(true, 'Master Audio'),
     dtshd_hra: dts(true, 'High Resolution Audio'),
     flac: svgI('flac', 14),
-    opus: '<span class="opus">opus</span>',
+    opus: img('opus', 'inv opl') || '<span class="opus">opus</span>',
+    vorbis: img('vorbis', 'inv vbl') || 'Ogg Vorbis',
     aac: svgI('aac', 12) + '<span class="aact">AAC</span>',
   };
   return R[key] ? `<span class="cb bx" title="${esc(label)}">${R[key]}</span>` : '';

@@ -16,7 +16,7 @@ const POSTER_QUALITY: u8 = 80;
 const RATINGS_URL: &str = "https://datasets.imdbws.com/title.ratings.tsv.gz";
 const POPCORN_BUILTIN: &str = include_str!("../assets/Popcorn.json");
 const TEMPLATE: &str = include_str!("../assets/template.html");
-const BUILTIN_SVG: [(&str, &str); 13] = [
+const BUILTIN_SVG: [(&str, &str); 15] = [
     ("dts", include_str!("../assets/svg/dts.svg")),
     ("dtshd", include_str!("../assets/svg/dtshd.svg")),
     ("dtsx", include_str!("../assets/svg/dtsx.svg")),
@@ -29,6 +29,8 @@ const BUILTIN_SVG: [(&str, &str); 13] = [
     ("h264", include_str!("../assets/svg/h264.svg")),
     ("hdr10p", include_str!("../assets/svg/hdr10p.svg")),
     ("hdr10", include_str!("../assets/svg/hdr10.svg")),
+    ("opus", include_str!("../assets/svg/opus.svg")),
+    ("vorbis", include_str!("../assets/svg/vorbis.svg")),
     ("dv", include_str!("../assets/svg/dv.svg")),
 ];
 const FONTS: [(&str, &[u8]); 9] = [
