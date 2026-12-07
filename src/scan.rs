@@ -354,6 +354,10 @@ impl Ctx {
                 let q_year = if has(&nfo, "year") { so(&nfo, "year") } else { year.clone() };
                 let q_imdb = so(&nfo, "imdb");
                 online = self.smart_fetch(&q_title, &q_year, &q_imdb, "movie", &p_title, &p_year)?;
+                if online.is_empty() && q_imdb.is_empty() && has(&tg, "imdb") {
+                    // по названию не нашли, но в теге mkv есть IMDb-id — ищем по нему
+                    online = self.smart_fetch(&q_title, &q_year, &so(&tg, "imdb"), "movie", &p_title, &p_year)?;
+                }
                 merge_online(&mut nfo, &online);
             }
             // крайний случай: чего не дал ни .nfo, ни интернет (или режим «без интернета») — берём из тегов mkv
@@ -426,6 +430,8 @@ impl Ctx {
                 poster_file = find_poster(d, &only, "", true);
             }
         }
+        // теги mkv первой серии, в которой они есть (IMDb-id, описание, жанры …) — запасной источник, как и для фильмов
+        let tg: Obj = g.episodes.iter().map(|e| tag_info(&e.pr)).find(|x| !x.is_empty()).unwrap_or_default();
         let mut online = Obj::new();
         let mut tmdb_media = "tv".to_string();
         if self.online {
@@ -455,7 +461,24 @@ impl Ctx {
                     }
                 }
             }
+            if online.is_empty() && q_imdb.is_empty() && has(&tg, "imdb") {
+                // по названию папки не нашли (опечатка и т. п.), но в теге первой серии есть IMDb-id — ищем по нему
+                let tag_imdb = so(&tg, "imdb");
+                online = self.smart_fetch(&q_title, &q_year, &tag_imdb, "tv", "", "")?;
+                if online.is_empty() {
+                    online = self.smart_fetch(&q_title, &q_year, &tag_imdb, "movie", "", "")?;
+                    if !online.is_empty() {
+                        tmdb_media = "movie".to_string();
+                    }
+                }
+            }
             merge_online(&mut nfo, &online);
+        }
+        // крайний случай: чего не дал ни .nfo, ни интернет — берём из тегов mkv первой серии
+        for k in ["title", "year", "plot", "genres", "directors", "actors", "mpaa", "imdb"] {
+            if !has(&nfo, k) && has(&tg, k) {
+                nfo.insert(k.to_string(), tg.get(k).cloned().unwrap_or(Value::Null));
+            }
         }
 
         // сезоны и серии
